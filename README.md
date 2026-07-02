@@ -20,9 +20,11 @@ queda como stub pluggable (marcado `TODO`):
 | **Fase 3** — Cuota/presupuesto sobre **Redis** (multi-réplica, `Store:Backend`) | ✅ |
 | **Fase 3** — Observabilidad: métricas + alertas de gasto + `/v1/admin/usage` | ✅ |
 | **Fase 3** — Moderación heurística (translate/tutor) | ✅ |
-| Validación real de App Attest / Play Integrity | 🔸 stub (`Auth/Attestation.cs`) |
+| **Fase 2** — Sign in with Apple + tier Pro anclado a `apple:sub` | ✅ backend |
+| **Fase 2** — Verificación StoreKit 2 (`original_transaction_id` UNIQUE) + Server Notifications | ✅ backend |
+| Validación real de App Attest / Play Integrity, Apple ID y recibos | 🔸 stubs pluggables |
 | Persistencia PostgreSQL (usuarios/purchases/ai_cache) | 🔸 pendiente |
-| StoreKit / tier Pro (Fase 2) | ⬜ |
+| Plugin StoreKit iOS + paywall (Xcode/App Store Connect) | 🔸 scaffold (`docs/client/`) |
 | Rewire de las 7 llamadas del cliente al proxy | ⬜ (requiere proxy desplegado) |
 
 ## Requisitos
@@ -63,7 +65,10 @@ curl -s -X POST localhost:5081/v1/ai/example \
 | Método | Ruta | Auth | Notas |
 |---|---|---|---|
 | GET | `/health` | — | liveness |
-| POST | `/v1/auth/device` | — | attestation → JWT |
+| POST | `/v1/auth/device` | — | attestation → JWT (free) |
+| POST | `/v1/auth/apple` | — | Sign in with Apple → JWT (ancla Pro) |
+| POST | `/v1/purchases/verify` | JWT | verifica StoreKit → otorga Pro (UNIQUE) |
+| POST | `/v1/purchases/notifications` | — | webhook App Store Server Notifications V2 |
 | POST | `/v1/ai/example` | JWT | cacheable |
 | POST | `/v1/ai/vocab` | JWT | cacheable, `count` cap 10 |
 | POST | `/v1/ai/phrase` | JWT | cacheable |

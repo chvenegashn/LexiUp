@@ -6,8 +6,10 @@ using LexiUp.Proxy.Cache;
 using LexiUp.Proxy.Models;
 using LexiUp.Proxy.Moderation;
 using LexiUp.Proxy.Observability;
+using LexiUp.Proxy.Purchases;
 using LexiUp.Proxy.Quota;
 using LexiUp.Proxy.Services;
+using System.IdentityModel.Tokens.Jwt;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
@@ -30,6 +32,10 @@ builder.Services.AddSingleton<ITokenService, JwtTokenService>();
 builder.Services.AddSingleton<IResponseCache, InMemoryResponseCache>();
 builder.Services.AddSingleton<IUsageMetrics, InMemoryUsageMetrics>();
 builder.Services.AddSingleton<IContentModerator, HeuristicContentModerator>();
+// Fase 2: entitlements Pro + verificadores (stubs pluggables)
+builder.Services.AddSingleton<IEntitlementStore, InMemoryEntitlementStore>();
+builder.Services.AddSingleton<IReceiptVerifier, StubReceiptVerifier>();
+builder.Services.AddSingleton<IAppleIdVerifier, StubAppleIdVerifier>();
 builder.Services.AddProblemDetails();
 
 // --- Estado compartido: memory (dev) o Redis (multi-réplica) según config "Store" ---
@@ -88,12 +94,60 @@ app.MapGet("/v1/admin/usage", (HttpContext ctx, IUsageMetrics metrics) =>
 
 // --- Auth: emisión de JWT de dispositivo (GATEADA por attestation) ---
 app.MapPost("/v1/auth/device", async (
-    DeviceAuthRequest req, IAttestationVerifier attest, ITokenService tokens, CancellationToken ct) =>
+    DeviceAuthRequest req, IAttestationVerifier attest, ITokenService tokens, IEntitlementStore ent, CancellationToken ct) =>
 {
     var v = await attest.VerifyAsync(req.Platform ?? "", req.AttestationToken ?? "", ct);
     if (!v.Ok) return Results.Json(new { error = "attestation_failed" }, statusCode: 401);
-    const string tier = "free";   // TODO(Fase 2): tier real desde purchases (StoreKit)
+    var tier = ent.TierFor(v.DeviceId);   // los dispositivos anónimos suelen ser free; Pro requiere Apple
     return Results.Ok(new DeviceAuthResponse(tokens.Issue(v.DeviceId, tier, tokenVersion: 1), tier));
+});
+
+// --- Auth: Sign in with Apple (ancla el tier Pro entre dispositivos/reinstalaciones) ---
+app.MapPost("/v1/auth/apple", (
+    AppleAuthRequest req, IAppleIdVerifier apple, ITokenService tokens, IEntitlementStore ent) =>
+{
+    var sub = apple.VerifySubject(req.IdentityToken ?? "");
+    if (string.IsNullOrEmpty(sub)) return Results.Json(new { error = "apple_verification_failed" }, statusCode: 401);
+    var userId = "apple:" + sub;
+    var tier = ent.TierFor(userId);
+    return Results.Ok(new DeviceAuthResponse(tokens.Issue(userId, tier, tokenVersion: 1), tier));
+});
+
+// --- Compras: verificar transacción StoreKit 2 y otorgar Pro (server-side, nunca confiar en el cliente) ---
+app.MapPost("/v1/purchases/verify", (
+    VerifyPurchaseRequest req, ClaimsPrincipal user, IReceiptVerifier rv, IEntitlementStore ent, ITokenService tokens) =>
+{
+    var userId = user.FindFirstValue(JwtRegisteredClaimNames.Sub) ?? "";
+    var tx = rv.Verify(req.SignedTransaction ?? "");
+    if (tx is null) return Results.Json(new { error = "invalid_transaction" }, statusCode: 400);
+
+    var g = ent.Grant(userId, tx);
+    if (g == GrantResult.DuplicateForOtherUser)   // recibo compartido -> rechazo (hallazgo C3)
+        return Results.Json(new { error = "txn_belongs_to_other_user" }, statusCode: 409);
+
+    var tier = ent.TierFor(userId);
+    return Results.Ok(new PurchaseResponse(tier, tokens.Issue(userId, tier, tokenVersion: 1))); // nuevo JWT con tier actualizado
+}).RequireAuthorization();
+
+// --- Compras: webhook de App Store Server Notifications V2 (refunds/revocaciones/renovaciones) ---
+app.MapPost("/v1/purchases/notifications", (AppleNotificationRequest req, IReceiptVerifier rv, IEntitlementStore ent) =>
+{
+    var root = Jws.Payload(req.SignedPayload ?? "", out var doc);   // TODO(prod): validar firma de Apple
+    using (doc)
+    {
+        if (root is not { } r) return Results.BadRequest();
+        var type = r.TryGetProperty("notificationType", out var t) ? t.GetString() : null;
+        if (r.TryGetProperty("data", out var data) && data.TryGetProperty("signedTransactionInfo", out var sti))
+        {
+            var tx = rv.Verify(sti.GetString() ?? "");
+            if (tx is not null)
+            {
+                var status = type switch { "REFUND" or "REVOKE" => "revoked", "EXPIRED" => "expired", _ => "active" };
+                ent.UpdateStatus(tx.OriginalTransactionId, status, tx.ExpiresDate);
+            }
+        }
+        return Results.Ok();
+    }
 });
 
 IResult ValidationError(string field, string msg) =>

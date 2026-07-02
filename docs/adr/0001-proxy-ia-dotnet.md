@@ -105,8 +105,8 @@ Tercer trade-off: **simplicidad de presupuesto vs. disponibilidad**. Un único c
 10. [ ] Cliente: cambiar las 7 `fetch` al proxy (requiere proxy desplegado con URL real)
 
 ### Fase 2 — Monetización
-11. [ ] Sign in with Apple; StoreKit 2; validación de recibos con `original_transaction_id` **UNIQUE** + Server Notifications V2 (refunds/revocaciones)
-12. [ ] Tier Pro + paywall en la app
+11. [x] Sign in with Apple + StoreKit 2: `/v1/auth/apple`, `/v1/purchases/verify` (con `original_transaction_id` **UNIQUE** → 409), `/v1/purchases/notifications` (refunds/revocaciones). _Verificadores STUB — falta firma real de Apple._
+12. [~] Tier Pro server-side (recalculado en cada auth). _Falta el paywall en la app + plugin StoreKit iOS (scaffold en `docs/client/`)._
 
 ### Fase 3 — Endurecer/escalar
 13. [x] Redis para cuota/presupuesto multi-réplica (atómico vía Lua; selectable por `Store:Backend`)
