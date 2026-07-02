@@ -39,3 +39,15 @@ El cliente **nunca** llama a `api.anthropic.com`. Configura `VITE_PROXY_URL` (ve
 - Motor de voz Piper WASM (el ajuste "piper" cae a voz del dispositivo por ahora).
 - Swipe con View Transitions (hay swipe táctil básico y animaciones CSS).
 - Corte de producción (Fase 5): cuando se valide a la par del vanilla, desplegar `dist/` en `lexiup.clxcoresystems.com`.
+
+## Git
+
+Repo propio contra el mismo remoto que `lexiup-pwa` y `lexiup-proxy` (`github.com/chvenegashn/LexiUp`),
+en una **rama huérfana `react`** (sin historia compartida con `main`, mismo patrón que la rama `proxy`).
+Pusheada a `origin/react`; sin PR abierta todavía — se abre/mergea en la Fase 5 (corte).
+
+## Documentos relacionados
+
+- `../LexiUp-React-Migracion-CHECKPOINT.md` — plan de migración por fases y estado general del proyecto.
+- `../lexiup-pwa/www/LexiUp-README-tecnico.md` — arquitectura de la app vanilla (fuente de la lógica portada).
+- `../lexiup-proxy/README.md` — endpoints y contrato del proxy de IA que consume `src/lib/ai.ts`.
