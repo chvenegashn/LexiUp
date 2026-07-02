@@ -17,8 +17,11 @@ queda como stub pluggable (marcado `TODO`):
 | Auth JWT (HS256, alg fijado) + `/v1/auth/device` gateado por attestation | ✅ |
 | Cuota **atómica** por tier/feature (CAS) + presupuesto **segmentado** por tier | ✅ |
 | Caché de ejemplos/vocab · CORS allowlist · errores saneados | ✅ |
+| **Fase 3** — Cuota/presupuesto sobre **Redis** (multi-réplica, `Store:Backend`) | ✅ |
+| **Fase 3** — Observabilidad: métricas + alertas de gasto + `/v1/admin/usage` | ✅ |
+| **Fase 3** — Moderación heurística (translate/tutor) | ✅ |
 | Validación real de App Attest / Play Integrity | 🔸 stub (`Auth/Attestation.cs`) |
-| Persistencia PostgreSQL / Redis | 🔸 in-memory (interfaces listas) |
+| Persistencia PostgreSQL (usuarios/purchases/ai_cache) | 🔸 pendiente |
 | StoreKit / tier Pro (Fase 2) | ⬜ |
 | Rewire de las 7 llamadas del cliente al proxy | ⬜ (requiere proxy desplegado) |
 
@@ -65,7 +68,20 @@ curl -s -X POST localhost:5081/v1/ai/example \
 | POST | `/v1/ai/vocab` | JWT | cacheable, `count` cap 10 |
 | POST | `/v1/ai/phrase` | JWT | cacheable |
 | POST | `/v1/ai/translate` | JWT | no cache (contenido de usuario) |
-| POST | `/v1/ai/tutor` | JWT | SSE, límite de turnos/longitud |
+| POST | `/v1/ai/tutor` | JWT | SSE, límite de turnos/longitud, moderación |
+| GET | `/v1/admin/usage` | `X-Admin-Key` | snapshot de métricas de uso |
+
+## Escalar a Redis (Fase 3)
+
+Para cuota/presupuesto compartidos entre réplicas, cambia el backend:
+
+```bash
+export Store__Backend=redis
+export Store__Redis="127.0.0.1:6379,abortConnect=false"   # usa 127.0.0.1, no localhost (IPv6)
+export Admin__Key="<clave-admin>"
+```
+
+Con `Store:Backend=memory` (por defecto) todo corre sin dependencias externas.
 
 Códigos: `401` sin/inválido token · `400` validación · `429` cuota agotada · `503` presupuesto del tier agotado · `502` fallo upstream (saneado).
 

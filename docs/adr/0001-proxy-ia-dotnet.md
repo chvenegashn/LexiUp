@@ -109,9 +109,9 @@ Tercer trade-off: **simplicidad de presupuesto vs. disponibilidad**. Un único c
 12. [ ] Tier Pro + paywall en la app
 
 ### Fase 3 — Endurecer/escalar
-13. [ ] Redis para rate-limit/cuota multi-réplica
-14. [ ] Observabilidad de abuso (tokens/usuario, alertas de gasto)
-15. [ ] Moderación mínima (AUP de Anthropic) y política de privacidad/retención
+13. [x] Redis para cuota/presupuesto multi-réplica (atómico vía Lua; selectable por `Store:Backend`)
+14. [x] Observabilidad: métricas de uso/tokens + alertas de gasto (80% del budget) + `/v1/admin/usage`
+15. [~] Moderación heurística (translate/tutor) antes de gastar tokens. _Falta clasificador real + política de privacidad/retención._
 
 ## Referencias
 - Diseño de arquitectura y revisión de seguridad adversarial: sesión de trabajo 2026-07-01.
