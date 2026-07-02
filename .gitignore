@@ -1,0 +1,14 @@
+# Dependencies
+node_modules/
+
+# macOS
+.DS_Store
+
+# iOS build artifacts
+ios/App/Pods/
+ios/App/build/
+ios/DerivedData/
+*.xcuserstate
+
+# Logs
+*.log
