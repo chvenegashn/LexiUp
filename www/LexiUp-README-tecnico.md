@@ -1,8 +1,15 @@
-# LexiUp — Documentación técnica
+# LexiUp — Documentación técnica (vanilla, fuente histórica)
 
 **Producto:** app de inglés para profesionales IT de LATAM (UI en español, enseña inglés).
 **Propietario:** César H. Venegas (CLX Core Systems).
-**Estado:** prototipo maduro / herramienta personal completa. Última versión de esta sesión: PWA caché **lexiup-v17**.
+**Estado:** prototipo maduro / herramienta personal completa. Última versión de esta sesión: PWA caché **lexiup-v17** (el `index.html` en disco ya va por `lexiup-v22`, ver `LexiUp-CHECKPOINT.md`).
+
+> **Este documento describe la versión vanilla (`index.html`), que sigue siendo la app en
+> producción en `lexiup.clxcoresystems.com`.** Desde 2026-07-02 hay una **migración completa a
+> React + TypeScript en marcha** en `DesarrolloLexiUp/lexiup-react/` (Fases 0–4 ya completas, ver
+> `DesarrolloLexiUp/LexiUp-React-Migracion-CHECKPOINT.md` y `lexiup-react/README.md`). Esta
+> arquitectura vanilla es la **fuente de verdad de la lógica de producto** que se portó, pero no
+> recibe features nuevas — los cambios de producto van al proyecto React.
 
 ---
 
@@ -70,5 +77,11 @@ node -e 'const h=require("fs").readFileSync(F,"utf8");const b=h.split("<script>"
 - PWA publicada (HTTPS): todo funciona; voces premium de iOS (Ava) **no** se exponen a web — requieren app nativa (guía: `LexiUp-plugin-voz-nativa-iOS.md`).
 
 ## 7. Roadmap pendiente
-**UX:** swipe entre tarjetas, transiciones, pantalla de Ajustes, onboarding, escala tipográfica, contraste dark.
-**Tiendas (freemium $6.99–9.99):** corte Free/Pro + paywall, proxy IA (.NET 8), Capacitor + plugin voz nativa (+ scoring Azure, bloqueado hasta el proxy), notificaciones, refactor a módulos, landing de validación + ASO. Documento de referencia: `LexiUp-MVP-ingles-tecnico.md`.
+
+**Ya no aplica a este archivo** — la UX pendiente (swipe, transiciones, Ajustes, onboarding, escala
+tipográfica) se completó tanto aquí (2026-07-01, rama `feature/ux-ajustes-swipe-onboarding`) como
+en el proyecto React (Fase 4, ver checkpoint de migración). Los próximos pasos de producto viven en
+`DesarrolloLexiUp/lexiup-react/` (Fase 5 — corte a producción) y en `lexiup-proxy` (despliegue +
+freemium): **corte Free/Pro + paywall**, proxy IA desplegado, Capacitor + plugin voz nativa
+(+ scoring Azure, bloqueado hasta el proxy), notificaciones, landing de validación + ASO.
+Documento de referencia: `LexiUp-MVP-ingles-tecnico.md`.

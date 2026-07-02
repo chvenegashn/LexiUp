@@ -1,6 +1,10 @@
-# LexiUp — PWA instalable
+# LexiUp — PWA instalable (vanilla, en producción)
 
 App de una sola página para practicar inglés: pronunciación de **-ed**, verbos **irregulares**, **vocabulario** por nivel y **temas** por dominio, con audio (TTS), ejemplos por IA y **evaluación de pronunciación** por micrófono.
+
+> Hay una migración a React + TypeScript en marcha (`../../lexiup-react/`, Fases 0–4 completas) que
+> reemplazará esta versión en el corte de producción (Fase 5). Mientras tanto, esta sigue siendo la
+> app real en `lexiup.clxcoresystems.com` — ver `../../LexiUp-React-Migracion-CHECKPOINT.md`.
 
 ## Contenido del paquete
 - `index.html` — la app (enlaza manifest, iconos y service worker reales)

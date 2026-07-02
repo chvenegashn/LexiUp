@@ -1,5 +1,11 @@
 # LexiUp — CHECKPOINT de sesión (2026-07-01)
 
+> ⚠️ **Checkpoint histórico de la app vanilla.** Desde 2026-07-02 el desarrollo activo de producto
+> pasó a la migración React (`DesarrolloLexiUp/lexiup-react/`, Fases 0–4 completas) — usa
+> `DesarrolloLexiUp/LexiUp-React-Migracion-CHECKPOINT.md` para retomar sesiones nuevas. Este
+> documento queda como registro de la última sesión vanilla (pendientes de UX, ya completados
+> tanto aquí como en React).
+
 > **Uso:** en un chat nuevo, abre la carpeta del proyecto (`index.html` es la fuente de verdad) + `LexiUp-README-tecnico.md` y pega el bloque de abajo como primer mensaje. Con eso Claude retoma exactamente donde quedamos.
 
 ---
