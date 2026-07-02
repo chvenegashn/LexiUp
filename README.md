@@ -4,6 +4,7 @@ Proxy de IA entre el cliente LexiUp (PWA / iOS Capacitor) y la API de Anthropic.
 Oculta la API key, es dueño de los system prompts, y aplica auth + cuota + presupuesto + caché.
 
 > Diseño y decisiones: ver [`docs/adr/0001-proxy-ia-dotnet.md`](docs/adr/0001-proxy-ia-dotnet.md).
+> Despliegue en Railway: ver [`docs/deploy-railway.md`](docs/deploy-railway.md).
 
 ## Estado (Fase 1)
 

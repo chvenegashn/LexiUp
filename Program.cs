@@ -18,6 +18,10 @@ using StackExchange.Redis;
 var builder = WebApplication.CreateBuilder(args);
 var cfg = builder.Configuration;
 
+// Railway (y otros PaaS) inyectan el puerto en la variable PORT; hay que escuchar en 0.0.0.0:$PORT.
+var port = Environment.GetEnvironmentVariable("PORT");
+if (!string.IsNullOrEmpty(port)) builder.WebHost.UseUrls($"http://0.0.0.0:{port}");
+
 // --- Opciones (secretos vía user-secrets / variables de entorno, NUNCA en código) ---
 builder.Services.Configure<AnthropicOptions>(cfg.GetSection("Anthropic"));
 builder.Services.Configure<JwtOptions>(cfg.GetSection("Jwt"));
