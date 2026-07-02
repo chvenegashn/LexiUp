@@ -93,16 +93,16 @@ Tercer trade-off: **simplicidad de presupuesto vs. disponibilidad**. Un único c
 ## Action Items
 
 ### Fase 1 — MVP seguro para tiendas
-1. [ ] Esqueleto ASP.NET 8 (minimal API) con `/v1/ai/example` end-to-end
-2. [ ] API key en Key Vault; errores y logs saneados (nunca loguear key ni system prompt)
-3. [ ] `/v1/auth/device` **gateado por App Attest / Play Integrity**; `device_id` derivado del veredicto, no elegido por el cliente
-4. [ ] JWT EdDSA/RS256 (`alg` fijado en servidor), TTL corto + refresh, `token_version` para revocar
-5. [ ] System prompts server-side + **caps de `max_tokens` e input por feature**; texto de usuario delimitado
-6. [ ] Cuota Free **atómica** (`UPDATE ... WHERE calls < limit RETURNING`) + **presupuesto segmentado por tier** + circuit breaker como último recurso
-7. [ ] Caché de ejemplos/vocab (`ai_cache`, key = hash de parámetros normalizados)
-8. [ ] Endpoints restantes + `/v1/ai/tutor` con SSE (límite de streams, propagar `CancellationToken` a Anthropic, timeouts)
-9. [ ] CORS allowlist explícita; borde/WAF (Cloudflare) delante
-10. [ ] Cliente: cambiar las 7 `fetch` al proxy y quitar llamadas directas a Anthropic
+1. [x] Esqueleto ASP.NET 8 (minimal API) con `/v1/ai/example` end-to-end
+2. [~] API key por secretos (user-secrets/env); errores y logs saneados. _Falta Key Vault en prod._
+3. [~] `/v1/auth/device` gateado por attestation; `device_id` derivado del token, no del cliente. _Verificador es STUB — falta App Attest/Play Integrity reales._
+4. [~] JWT (`alg` HS256 fijado en servidor), TTL corto, `token_version`. _Falta RS256/EdDSA + refresh + Key Vault._
+5. [x] System prompts server-side + caps de `max_tokens` e input por feature; texto de usuario delimitado
+6. [~] Cuota **atómica** (CAS) + **presupuesto segmentado por tier** + circuit breaker. _In-memory; falta PostgreSQL/Redis._
+7. [x] Caché de ejemplos/vocab (key = hash de parámetros normalizados). _In-memory; falta tabla `ai_cache`._
+8. [x] Endpoints restantes + `/v1/ai/tutor` con SSE (propaga `CancellationToken` a Anthropic)
+9. [~] CORS allowlist explícita. _Falta borde/WAF._
+10. [ ] Cliente: cambiar las 7 `fetch` al proxy (requiere proxy desplegado con URL real)
 
 ### Fase 2 — Monetización
 11. [ ] Sign in with Apple; StoreKit 2; validación de recibos con `original_transaction_id` **UNIQUE** + Server Notifications V2 (refunds/revocaciones)
