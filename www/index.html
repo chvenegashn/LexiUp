@@ -520,6 +520,42 @@
   :root[data-theme="dark"] .progress-track, :root[data-theme="dark"] .ip-bar{background:rgba(255,255,255,.08)}
   :root[data-theme="dark"] .next, :root[data-theme="dark"] .restart, :root[data-theme="dark"] .closebtn, :root[data-theme="dark"] .gen-btn:hover{color:#06201d}
   :root[data-theme="dark"] .pack-chip.on{color:#06201d}
+  /* Ajustes */
+  .settings{text-align:left}
+  .set-title{margin:0 0 6px;font-size:22px;font-family:'Fraunces',serif}
+  .set-block{padding:15px 0;border-top:1px solid var(--line)}
+  .set-block:first-of-type{border-top:none}
+  .set-block>h3{margin:0 0 10px;font-size:13px;font-weight:800;letter-spacing:.02em;color:var(--ink-soft)}
+  .set-block .goal-row{margin:0}
+  .set-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .set-opt{padding:9px 15px;border-radius:999px;border:2px solid var(--line);background:var(--surface);color:var(--ink);font-weight:800;font-size:13px;cursor:pointer;font-family:inherit;transition:border-color .15s,background .15s,color .15s}
+  .set-opt:hover{border-color:var(--brand)}
+  .set-opt.on{background:var(--brand);border-color:var(--brand);color:#fff}
+  .set-opt:disabled{opacity:.4;cursor:default}
+  .set-opt:disabled:hover{border-color:var(--line)}
+  .set-txtval{font-weight:800;font-size:14px;min-width:54px;text-align:center;color:var(--ink)}
+  .set-voice{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+  .set-lbl{display:flex;flex-direction:column;gap:5px;font-size:11.5px;font-weight:800;color:var(--ink-soft)}
+  .set-voice .vb-sel{background:var(--surface);flex:0 1 auto;min-width:150px}
+  .set-voice .vb-test{flex:none}
+  .set-info p{margin:0;font-size:12.5px;color:var(--ink-soft)}
+  /* Transición de swipe entre tarjetas */
+  @keyframes lu-nav-next{ from{opacity:.35;transform:translateX(26px)} to{opacity:1;transform:none} }
+  @keyframes lu-nav-back{ from{opacity:.35;transform:translateX(-26px)} to{opacity:1;transform:none} }
+  @media (prefers-reduced-motion:reduce){ #stage .card[style*="lu-nav"]{animation:none!important} }
+  /* Onboarding */
+  .ob-sheet{text-align:center;max-width:420px}
+  .ob-ico{font-size:52px;line-height:1;margin:4px 0 12px}
+  .ob-sheet h2{font-family:'Fraunces',serif;font-size:24px;font-weight:900;margin-bottom:8px}
+  .ob-body .lead{font-size:14px;color:var(--ink-soft);line-height:1.6;margin:0}
+  .ob-dots{display:flex;gap:7px;justify-content:center;margin:20px 0 2px}
+  .ob-dot{width:8px;height:8px;border-radius:50%;background:var(--line);transition:background .2s,width .2s}
+  .ob-dot.on{background:var(--brand);width:22px;border-radius:999px}
+  .ob-nav{display:flex;align-items:center;gap:12px;margin-top:16px}
+  .ob-skip{background:none;border:none;color:var(--ink-soft);font-family:inherit;font-weight:700;font-size:14px;cursor:pointer;padding:13px 8px;flex:none}
+  .ob-skip:hover{color:var(--ink)}
+  .ob-next{flex:1;border:none;cursor:pointer;background:linear-gradient(180deg,var(--brand),var(--brand-deep));color:#fff;font-family:inherit;font-weight:800;font-size:15px;padding:14px;border-radius:var(--r-sm)}
+  .ob-next:hover{filter:brightness(1.05)}
 </style>
 </head>
 <body>
@@ -535,21 +571,11 @@
       <button class="tool" id="helpBtn">？ Ayuda</button>
       <button class="tool" id="soundBtn" aria-pressed="true">🔊 Sonido</button>
       <button class="tool" id="themeBtn" title="Tema de la interfaz">🌓 Auto</button>
+      <button class="tool" id="settingsBtn" title="Ajustes">⚙️ Ajustes</button>
       <button class="tool" id="redoBtn">↻ Reiniciar</button>
     </div>
   </header>
 
-  <button class="vb-toggle" id="vbToggle" aria-expanded="false">🎙 Voz <span class="vb-arrow">▾</span></button>
-  <div class="voicebar closed" id="voicebar">
-    <span class="vb-label">🎙 Voz</span>
-    <select id="voiceEngine" class="vb-sel vb-eng">
-      <option value="device">Dispositivo</option>
-      <option value="online">Natural (en línea)</option>
-      <option value="piper">Offline natural (Piper)</option>
-    </select>
-    <select id="voiceSel" class="vb-sel"><option>cargando…</option></select>
-    <button class="tool vb-test" id="voiceTest">▶ Probar</button>
-  </div>
   <div id="voiceMsg" class="voice-msg"></div>
   <audio id="ttsAudio" preload="none" style="display:none"></audio>
 
@@ -570,6 +596,17 @@
     <div id="helpBody"></div>
     <div class="tip"><b>Voces:</b> el selector "🎙 Voz" tiene tres motores. <b>Dispositivo</b> (sin conexión, instantáneo). <b>Natural (en línea)</b>, voz gratuita que se usa con la app alojada y conexión. <b>Offline natural (Piper)</b>, voz neuronal que se ejecuta en tu dispositivo: la primera vez descarga el modelo (~60 MB, se guarda y luego funciona sin conexión). Si un motor falla, vuelve solo a la voz del dispositivo. Para mejorar la del sistema: <b>iPhone</b> Ajustes → Accesibilidad → Contenido leído → Voces → Inglés ("Mejorada"/"Premium"); <b>Android</b> Ajustes → Idiomas → Texto a voz → motor de Google.</div>
     <button class="closebtn" id="closeHelp">Got it</button>
+  </div>
+</div>
+
+<div class="overlay" id="onboard">
+  <div class="sheet ob-sheet">
+    <div class="ob-body" id="obBody"></div>
+    <div class="ob-dots" id="obDots"></div>
+    <div class="ob-nav">
+      <button class="ob-skip" id="obSkip">Saltar</button>
+      <button class="ob-next" id="obNext">Siguiente →</button>
+    </div>
   </div>
 </div>
 
@@ -1539,6 +1576,18 @@ async function loadVoiceCfg(){
     if(c.voiceName){ pendingVoiceName=c.voiceName; pickVoice(); }
   } }catch(e){}
 }
+/* Cablea los controles de voz dentro de la pantalla de Ajustes (se re-invoca en cada render). */
+function wireVoiceControls(){
+  const eng=document.getElementById("voiceEngine"), sel=document.getElementById("voiceSel"), test=document.getElementById("voiceTest");
+  if(eng){ eng.value=ttsEngine;
+    eng.onchange=e=>{ ttsEngine=e.target.value; saveVoiceCfg();
+      if(ttsEngine==="piper"){ preparePiper().then(ok=>{ if(ok) speak("This is the offline neural voice."); }); }
+      else speak(ttsEngine==="online"?"This is the natural online voice.":"This is the device voice."); };
+  }
+  if(sel){ sel.onchange=e=>{ const i=+e.target.value; if(enVoices[i]) chosenVoice=enVoices[i]; saveVoiceCfg(); if(ttsEngine==="device") speak("Hello, this is the voice I will use."); }; }
+  if(test){ test.onclick=()=>speak("She worked, she needed it, and she played."); }
+  pickVoice();
+}
 
 async function fetchExample(v){
   if(exCache[v.b]) return exCache[v.b];
@@ -1822,7 +1871,7 @@ function srsStats(){
 }
 
 /* ---------- Respaldo: exportar / importar progreso ---------- */
-const BK_KEYS=["lexiup:srs","lexiup:myphrases","lexiup:genphrases","lexiup:genvocab","lexiup:irregprog","lexiup:voicecfg","lexiup:theme","lexiup:daily","lexiup:goal"];
+const BK_KEYS=["lexiup:srs","lexiup:myphrases","lexiup:genphrases","lexiup:genvocab","lexiup:irregprog","lexiup:voicecfg","lexiup:theme","lexiup:daily","lexiup:goal","lexiup:onboarded","lexiup:textscale"];
 async function exportBackup(){
   const out={_app:"LexiUp",_v:1,_date:new Date().toISOString(),data:{}};
   if(storageOK()){ for(const k of BK_KEYS){ try{ const r=await window.storage.get(k); if(r&&r.value) out.data[k]=r.value; }catch(e){} } }
@@ -2217,6 +2266,118 @@ function renderHome(){
   const pb=document.getElementById("bar"); if(pb) pb.style.width="0%";
 }
 function landing(){ onHome ? renderHome() : renderModeSelect(); }
+
+/* Navegación por gesto: reutiliza los botones ← Atrás / Siguiente → de la tarjeta activa. */
+function swipeNav(dir){
+  const btn=document.getElementById(dir==="next"?"nextBtn":"backBtn");
+  if(!btn || btn.disabled) return;
+  btn.click();                         // reconstruye #stage vía render()
+  animateCard(dir==="next"?"next":"back");
+}
+function animateCard(dir){
+  const c=document.querySelector("#stage .card");
+  if(!c) return;
+  c.style.animation="none"; void c.offsetWidth;   // reinicia la animación
+  c.style.animation="lu-nav-"+dir+" .26s ease both";
+}
+
+/* Pantalla de Ajustes: consolida tema, sonido, voz, meta diaria y respaldo. */
+function renderSettings(){
+  onHome=false; mode=null; reviewing=false; daily=false; stopAudio();
+  const themeOpts=[["auto","🌓 Auto"],["light","☀️ Claro"],["dark","🌙 Oscuro"]]
+    .map(([v,l])=>`<button class="set-opt ${themePref===v?"on":""}" data-theme-opt="${v}">${l}</button>`).join("");
+  document.getElementById("stage").innerHTML=`
+    <div class="card mode-card settings">
+      <h2 class="set-title">⚙️ Ajustes</h2>
+      <section class="set-block">
+        <h3>🎨 Tema</h3>
+        <div class="set-row">${themeOpts}</div>
+      </section>
+      <section class="set-block">
+        <h3>🔤 Tamaño de texto</h3>
+        <div class="set-row">
+          <button class="set-opt" id="setTxtMinus" aria-label="Reducir texto">A−</button>
+          <span class="set-txtval" id="setTxtVal">${Math.round(textScale*100)}%</span>
+          <button class="set-opt" id="setTxtPlus" aria-label="Aumentar texto">A+</button>
+          <button class="set-opt" id="setTxtReset">Restablecer</button>
+        </div>
+      </section>
+      <section class="set-block">
+        <h3>🔊 Sonido</h3>
+        <div class="set-row">
+          <button class="set-opt ${soundOn?"on":""}" id="setSoundOn">🔊 Activado</button>
+          <button class="set-opt ${!soundOn?"on":""}" id="setSoundOff">🔇 Silencio</button>
+        </div>
+      </section>
+      <section class="set-block">
+        <h3>🎙 Voz</h3>
+        <div class="set-voice">
+          <label class="set-lbl">Motor
+            <select id="voiceEngine" class="vb-sel vb-eng">
+              <option value="device">Dispositivo</option>
+              <option value="online">Natural (en línea)</option>
+              <option value="piper">Offline natural (Piper)</option>
+            </select>
+          </label>
+          <label class="set-lbl">Voz
+            <select id="voiceSel" class="vb-sel"><option>cargando…</option></select>
+          </label>
+          <button class="tool vb-test" id="voiceTest">▶ Probar</button>
+        </div>
+      </section>
+      <section class="set-block">
+        <h3>🎯 Objetivo diario</h3>
+        ${goalRowHTML()}
+      </section>
+      <section class="set-block">
+        <h3>💾 Respaldo</h3>
+        <div class="set-row">
+          <button class="tool" id="setExp">💾 Exportar</button>
+          <button class="tool" id="setImp">📥 Importar</button>
+          <input type="file" id="setImpFile" accept=".json,application/json" hidden>
+        </div>
+        <span class="bk-status" id="setBkStatus"></span>
+      </section>
+      <section class="set-block set-info">
+        <h3>ℹ️ Información</h3>
+        <div class="set-row"><button class="tool" id="setTutorial">👋 Ver tutorial</button></div>
+        <p>LexiUp · versión de caché <b>lexiup-v22</b></p>
+      </section>
+    </div>`;
+  [...document.querySelectorAll("[data-theme-opt]")].forEach(b=>b.onclick=()=>{
+    themePref=b.dataset.themeOpt; applyTheme();
+    if(storageOK()){ try{ window.storage.set(THEME_KEY, JSON.stringify(themePref)); }catch(e){} }
+    renderSettings();
+  });
+  const setSound=on=>{ soundOn=on;
+    if(soundBtn){ soundBtn.setAttribute("aria-pressed",soundOn); soundBtn.textContent=soundOn?"🔊 Sonido":"🔇 Silencio"; }
+    if(!soundOn) stopAudio(); renderSettings(); };
+  const so=document.getElementById("setSoundOn"), sf=document.getElementById("setSoundOff");
+  if(so) so.onclick=()=>setSound(true);
+  if(sf) sf.onclick=()=>setSound(false);
+  const scaleTo=v=>{ setTextScale(v); renderSettings(); };
+  const tm=document.getElementById("setTxtMinus"), tp=document.getElementById("setTxtPlus"), tr=document.getElementById("setTxtReset");
+  if(tm){ tm.onclick=()=>scaleTo(textScale-0.1); tm.disabled=textScale<=0.9; }
+  if(tp){ tp.onclick=()=>scaleTo(textScale+0.1); tp.disabled=textScale>=1.4; }
+  if(tr) tr.onclick=()=>scaleTo(1);
+  wireVoiceControls();
+  const gm=document.getElementById("gMinus"), gp=document.getElementById("gPlus");
+  if(gm) gm.onclick=()=>{ dailyGoal=Math.max(5,dailyGoal-5); saveGoal(); renderSettings(); };
+  if(gp) gp.onclick=()=>{ dailyGoal=Math.min(100,dailyGoal+5); saveGoal(); renderSettings(); };
+  const tut=document.getElementById("setTutorial"); if(tut) tut.onclick=showOnboard;
+  const eb=document.getElementById("setExp"); if(eb) eb.onclick=exportBackup;
+  const ib=document.getElementById("setImp"), iff=document.getElementById("setImpFile");
+  if(ib&&iff){ ib.onclick=()=>iff.click();
+    iff.onchange=async()=>{ const st=document.getElementById("setBkStatus");
+      if(!iff.files||!iff.files[0]) return; if(st) st.textContent="Importando…";
+      const ok=await importBackup(iff.files[0]);
+      if(ok) renderSettings(); else if(st) st.textContent="⚠️ Archivo no válido.";
+    };
+  }
+  const scT=document.getElementById("scoreText"); if(scT) scT.textContent="Ajustes";
+  const stk=document.getElementById("streakText"); if(stk) stk.textContent="";
+  const pb=document.getElementById("progress"); if(pb) pb.style.width="0%";
+}
 
 /* Buscador global de contenido */
 function globalSearch(q){
@@ -3280,18 +3441,58 @@ const HELP={
 };
 function openHelp(){ const hb=document.getElementById("helpBody"); if(hb){ hb.innerHTML=(HELP[section]||HELP.verbs)+(section==="read"?"":`<div class="tip"><b>🎙 Evalúa tu pronunciación:</b> en cada tarjeta pulsa el micrófono y di la palabra; la app te da un porcentaje de acierto y lo que oyó. Pulsa 🔊 para escuchar el modelo y repite. (Requiere permiso de micrófono; en móvil funciona mejor con la app instalada como PWA.)</div>`); } document.getElementById("overlay").classList.add("show"); }
 document.getElementById("helpBtn").onclick=openHelp;
+
+/* ---- Onboarding de primer uso ---- */
+const OB_KEY="lexiup:onboarded";
+const OB_SLIDES=[
+  {ico:"👋",t:"Bienvenido a LexiUp",d:"Inglés para profesionales de IT: vocabulario, verbos y frases de trabajo con audio, ejemplos y exámenes."},
+  {ico:"🎯",t:"Práctica de hoy",d:"Cada día te armamos una sesión con repasos y palabras nuevas. La barra de meta mide tu avance; ajústala en ⚙️ Ajustes."},
+  {ico:"🔁",t:"Repaso inteligente",d:"Marca ✓ o ✗ en cada tarjeta: lo que fallas vuelve pronto y lo que dominas se espacia. Así memorizas sin esfuerzo."},
+  {ico:"🎙",t:"Escucha y pronuncia",d:"Pulsa 🔊 para oír, 🐢 para ir lento y 🎙 para que la app evalúe tu pronunciación y te dé un porcentaje."},
+  {ico:"👆",t:"Desliza entre tarjetas",d:"Desliza a los lados para pasar de tarjeta. En ⚙️ Ajustes cambias voz, tema, meta y respaldo. ¡A practicar!"}
+];
+let obIdx=0;
+function renderOnboard(){
+  const s=OB_SLIDES[obIdx], last=obIdx===OB_SLIDES.length-1;
+  document.getElementById("obBody").innerHTML=`<div class="ob-ico">${s.ico}</div><h2>${s.t}</h2><p class="lead">${s.d}</p>`;
+  document.getElementById("obDots").innerHTML=OB_SLIDES.map((_,i)=>`<span class="ob-dot${i===obIdx?" on":""}"></span>`).join("");
+  document.getElementById("obNext").textContent=last?"Empezar 🚀":"Siguiente →";
+  document.getElementById("obSkip").style.visibility=last?"hidden":"visible";
+}
+function showOnboard(){ obIdx=0; renderOnboard(); document.getElementById("onboard").classList.add("show"); }
+function closeOnboard(done){
+  document.getElementById("onboard").classList.remove("show");
+  if(done && storageOK()){ try{ window.storage.set(OB_KEY, JSON.stringify(true)); }catch(e){} }
+}
+document.getElementById("obNext").onclick=()=>{ if(obIdx<OB_SLIDES.length-1){ obIdx++; renderOnboard(); } else closeOnboard(true); };
+document.getElementById("obSkip").onclick=()=>closeOnboard(true);
+async function maybeOnboard(){
+  if(!storageOK()) return;                       // sin storage no podemos recordar el cierre; no lo forzamos
+  try{ const r=await window.storage.get(OB_KEY); if(!(r&&r.value)) showOnboard(); }catch(e){}
+}
 document.getElementById("closeHelp").onclick=()=>document.getElementById("overlay").classList.remove("show");
 document.getElementById("overlay").onclick=e=>{if(e.target.id==="overlay")e.target.classList.remove("show");};
 document.getElementById("modeBtn").onclick=renderHome;
-(function(){ const t=document.getElementById("vbToggle"), vb=document.getElementById("voicebar");
-  if(t&&vb) t.onclick=()=>{ const open=vb.classList.toggle("closed")===false; t.setAttribute("aria-expanded",open); t.querySelector(".vb-arrow").textContent=open?"▴":"▾"; };
-})();
 (function(){ const b=document.getElementById("brandHome"); if(b){ b.onclick=renderHome; b.onkeydown=e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); renderHome(); } }; } })();
-document.getElementById("voiceSel").onchange=e=>{ const i=+e.target.value; if(enVoices[i]) chosenVoice=enVoices[i]; saveVoiceCfg(); if(ttsEngine==="device") speak("Hello, this is the voice I will use."); };
-document.getElementById("voiceEngine").onchange=e=>{ ttsEngine=e.target.value; saveVoiceCfg();
-  if(ttsEngine==="piper"){ preparePiper().then(ok=>{ if(ok) speak("This is the offline neural voice."); }); }
-  else speak(ttsEngine==="online"?"This is the natural online voice.":"This is the device voice."); };
-document.getElementById("voiceTest").onclick=()=>speak("She worked, she needed it, and she played.");
+document.getElementById("settingsBtn").onclick=renderSettings;
+/* ---- Swipe entre tarjetas (un solo listener sobre #stage, persistente) ---- */
+(function(){
+  const stage=document.getElementById("stage");
+  if(!stage) return;
+  let x0=0,y0=0,t0=0,active=false;
+  stage.addEventListener("touchstart",e=>{
+    if(e.touches.length!==1){ active=false; return; }
+    const t=e.touches[0]; x0=t.clientX; y0=t.clientY; t0=Date.now(); active=true;
+  },{passive:true});
+  stage.addEventListener("touchend",e=>{
+    if(!active) return; active=false;
+    const t=e.changedTouches[0], dx=t.clientX-x0, dy=t.clientY-y0, dt=Date.now()-t0;
+    if(Math.abs(dx)<60 || Math.abs(dx)<Math.abs(dy)*1.6 || dt>700) return;   // horizontal, decisivo y rápido
+    const startEl=document.elementFromPoint(x0,y0);                          // no secuestrar controles ni selección
+    if(startEl && startEl.closest("input,textarea,select,button,a,.rd-text,.choice,.pron-mic")) return;
+    swipeNav(dx<0 ? "next" : "back");
+  },{passive:true});
+})();
 document.getElementById("redoBtn").onclick=()=>{ if(mode) start(mode); else renderModeSelect(); };
 const soundBtn=document.getElementById("soundBtn");
 /* Tema: Auto → Claro → Oscuro */
@@ -3309,6 +3510,15 @@ document.getElementById("themeBtn").onclick=()=>{
   if(storageOK()){ try{ window.storage.set(THEME_KEY, JSON.stringify(themePref)); }catch(e){} }
 };
 loadTheme();
+
+/* Escala tipográfica: zoom global de la raíz (la app usa tamaños en px). 90–140 %. */
+let textScale=1; const SCALE_KEY="lexiup:textscale";
+function applyTextScale(){ document.documentElement.style.zoom = textScale===1 ? "" : String(textScale); }
+function saveTextScale(){ if(storageOK()){ try{ window.storage.set(SCALE_KEY, JSON.stringify(textScale)); }catch(e){} } }
+function setTextScale(v){ textScale=Math.min(1.4, Math.max(0.9, Math.round(v*10)/10)); saveTextScale(); applyTextScale(); }
+async function loadTextScale(){ if(storageOK()){ try{ const r=await window.storage.get(SCALE_KEY); if(r&&r.value){ const v=parseFloat(JSON.parse(r.value)); if(v>=0.9&&v<=1.4) textScale=v; } }catch(e){} } applyTextScale(); }
+loadTextScale();
+
 soundBtn.onclick=()=>{ soundOn=!soundOn; soundBtn.setAttribute("aria-pressed",soundOn); soundBtn.textContent=soundOn?"🔊 Sonido":"🔇 Silencio"; if(!soundOn) stopAudio(); };
 
 /* ---- PWA: runtime icon + manifest so LexiUp installs as an app ---- */
@@ -3350,6 +3560,7 @@ loadImgCache();
 loadDaily().then(()=>{ if(!mode) landing(); });
 loadGoal().then(()=>{ if(!mode) landing(); });
 loadVoiceCfg();
+maybeOnboard();
 </script>
 </body>
 </html>

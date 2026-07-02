@@ -1,5 +1,5 @@
 /* LexiUp service worker — offline shell + smart caching */
-const CACHE = 'lexiup-v17';
+const CACHE = 'lexiup-v22';
 const CORE = ['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./icon-180.png','./maskable-512.png'];
 
 self.addEventListener('install', e => {
