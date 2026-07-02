@@ -1,0 +1,15 @@
+# .NET build output
+bin/
+obj/
+
+# User-specific / secrets
+*.user
+secrets.json
+appsettings.*.local.json
+
+# IDE
+.vs/
+.idea/
+
+# macOS
+.DS_Store
