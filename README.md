@@ -5,6 +5,8 @@ Oculta la API key, es dueño de los system prompts, y aplica auth + cuota + pres
 
 > Diseño y decisiones: ver [`docs/adr/0001-proxy-ia-dotnet.md`](docs/adr/0001-proxy-ia-dotnet.md).
 > Despliegue en Railway: ver [`docs/deploy-railway.md`](docs/deploy-railway.md).
+> Cliente que lo consume: **`lexiup-react`** (rama `react` del mismo repo) — ver su
+> [`README.md`](../lexiup-react/README.md) y `src/lib/ai.ts`.
 
 ## Estado (Fase 1)
 
@@ -26,7 +28,9 @@ queda como stub pluggable (marcado `TODO`):
 | Validación real de App Attest / Play Integrity, Apple ID y recibos | 🔸 stubs pluggables |
 | Persistencia PostgreSQL (usuarios/purchases/ai_cache) | 🔸 pendiente |
 | Plugin StoreKit iOS + paywall (Xcode/App Store Connect) | 🔸 scaffold (`docs/client/`) |
-| Rewire de las 7 llamadas del cliente al proxy | ⬜ (requiere proxy desplegado) |
+| Cliente **React** (`lexiup-react`, rama `react`) implementa el contrato completo (`example/vocab/phrase/translate/tutor` + JWT device) en `src/lib/ai.ts` | ✅ código listo, apunta a `VITE_PROXY_URL` |
+| Cliente **vanilla** (`lexiup-pwa`, producción) sigue llamando a Anthropic directo | 🔸 se retira en el corte (Fase 5 de la migración React) |
+| Proxy desplegado en infra real (Railway/Cloud Run/VPS) | ⬜ pendiente — bloquea activar el cliente React |
 
 ## Requisitos
 
